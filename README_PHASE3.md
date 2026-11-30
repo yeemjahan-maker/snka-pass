@@ -41,3 +41,11 @@ GitHub-e file-gulo already push kora ache. 1-2 minute pore page-e **Ctrl+Shift+R
 - **New QR** chaple purono printed QR sathe sathe bondho hoye jay.
 - Pass-er QR token sheet-e nei; Admin dekhle server theke on-demand banay.
 - Bengali naam browser-er font diye aanka hoy. Print korar PC-te Bengali font (Nirmala UI / Noto Sans Bengali) thakte hobe.
+
+## G. Pass delete (event-er age test pass muche 0001 theke shuru)
+- **Ekta pass:** Passes -> Open -> **Delete**.
+- **Ekta batch:** Passes page-er niche **Danger zone -> Delete batch**.
+- **Shob muche 0001 theke shuru:** Danger zone -> "Delete ALL passes and start again from 0001" (scan history shoho), `DELETE` likhe confirm.
+- Numbering 0001 theke shuru hoy **shudhu** jokhon shob pass muchha hoy **ar** scan history-o muchha hoy. Nahole counter cholte thake (purono log-er sathe ID mishe jaoyar jhunki thake na).
+- **Event status = LIVE** hole delete bondho. Event-er din Pass Design -> Event status theke LIVE korben. Tokhon pass bondho korte **Block** korun.
+- Delete undo hoy na. Audit log-e record thake.

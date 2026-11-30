@@ -249,7 +249,7 @@
     const d = S().openDialog('Pass ' + p.pass_id,
       '<div class="pv"><canvas id="pvC"></canvas></div><label>Template</label><select id="pvT">' + tplOptions('a6') + '</select>' +
       '<div class="row-btns"><button type="button" class="btn small" id="bPng">PNG</button><button type="button" class="btn small" id="bPdf">PDF</button><button type="button" class="btn small" id="bPrint">Print</button>' +
-      '<button type="button" class="btn ghost small" id="bRegen">New QR</button><button type="button" class="btn ghost small" id="bBlock"></button></div>' +
+      '<button type="button" class="btn ghost small" id="bRegen">New QR</button><button type="button" class="btn ghost small" id="bBlock"></button><button type="button" class="btn danger small" id="bDel">Delete</button></div>' +
       '<div class="hint">Status: <b id="pvSt"></b> | Inside event: <b id="pvIn"></b></div>' +
       '<div class="grid2"><div><label>Guest name</label><input id="eName" maxlength="100"></div><div><label>Mobile</label><input id="eMobile"></div>' +
       '<div><label>Category</label><select id="eCat"></select></div><div><label>Batch</label><input id="eBatch" maxlength="40"></div>' +
@@ -298,6 +298,12 @@
       S().toast(rr.message, rr.success ? 'ok' : 'error');
       if (rr.success) { d.close(); if (onChange) onChange(); }
     };
+    $('#bDel', d).onclick = async function () {
+      if (!(await S().confirmBox('Delete pass', 'Permanently delete ' + p.pass_id + ' (' + p.guest_name + ')? Its QR stops working and this cannot be undone. If the guest already entered, block the pass instead.', 'Delete', true))) return;
+      const rr = await S().api('deletePasses', { mode: 'ids', pass_ids: [p.pass_id], confirm: 'DELETE' });
+      S().toast(rr.message, rr.success ? 'ok' : 'error');
+      if (rr.success) { d.close(); if (onChange) onChange(); }
+    };
     $('#dlgForm', d).addEventListener('submit', async function (ev) {
       ev.preventDefault();
       const e = $('#eErr', d); e.textContent = '';
@@ -320,7 +326,8 @@
       '<select id="fBatch"><option value="">All batches</option></select>' +
       '<select id="fSt"><option value="">Any status</option><option value="ACTIVE">Active</option><option value="BLOCKED">Blocked</option></select>' +
       '<select id="fIn"><option value="">Inside + outside</option><option value="INSIDE">Inside now</option><option value="OUTSIDE">Outside</option></select></div>' +
-      '<div id="plist"><div class="loading">Loading...</div></div>';
+      '<div id="plist"><div class="loading">Loading...</div></div>' +
+      '<details class="panel danger-zone" id="dz"><summary>Danger zone: delete passes</summary><div id="dzBody" class="hint">Loading...</div></details>';
 
     async function load() {
       const r = await S().api('listPasses', Object.assign({}, f, { page_size: size, offset: offset }));
@@ -349,6 +356,38 @@
     [['fCat', 'category'], ['fBatch', 'batch'], ['fSt', 'pass_status'], ['fIn', 'current_status']].forEach(function (x) {
       S().$('#' + x[0]).onchange = function (e) { f[x[1]] = e.target.value; changed(); };
     });
+    async function dzFill() {
+      const cr = await S().api('getDataCounts');
+      const body = S().$('#dzBody');
+      if (!cr.success) { body.textContent = cr.message; return; }
+      const c = cr.data;
+      body.innerHTML = '<p>Event status: <b>' + esc(c.event_status) + '</b>. ' + (c.event_status === 'LIVE' ? 'Deleting is <b>locked</b> while LIVE (block passes instead, or set status to PREPARING in Pass Design).' : 'Deleting is allowed.') + ' Now: <b>' + c.passes + '</b> passes, <b>' + c.scan_logs + '</b> scan log rows.</p>' +
+        '<div class="grid2"><div><label>Delete one whole batch</label><select id="dzBatch"><option value="">Choose batch...</option>' + batches.map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('') + '</select></div>' +
+        '<div><label>&nbsp;</label><button type="button" class="btn danger small" id="dzBatchBtn">Delete batch</button></div></div>' +
+        '<hr style="border:0;border-top:1px solid #E8DFD0;margin:14px 0">' +
+        '<b>Delete ALL passes and start again from 0001</b>' +
+        '<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" style="width:auto" id="dzLogs" checked> Also erase scan history (needed to restart numbering from 0001)</label>' +
+        '<div class="grid2"><div><label>Type DELETE to confirm</label><input id="dzText" autocomplete="off" placeholder="DELETE"></div><div><label>&nbsp;</label><button type="button" class="btn danger" id="dzAllBtn">Delete everything</button></div></div>' +
+        '<div class="hint">Cannot be undone. Use this before the real event to remove test passes. Do not use it during the event.</div>';
+      async function run(args, what) {
+        if (S().$('#dzText') && S().$('#dzText').value.trim() !== 'DELETE' && args.mode === 'all') { S().toast('Type DELETE first.', 'error'); return; }
+        if (!(await S().confirmBox('Are you sure?', what, 'Yes, delete', true))) return;
+        args.confirm = 'DELETE';
+        const rr = await S().api('deletePasses', args);
+        if (!rr.success) { S().toast(rr.message, 'error'); return; }
+        S().toast(rr.message + (rr.data.counter_reset ? '. Numbering restarts from 0001.' : ''), 'ok');
+        window.SnkaShared.data = null; pages.passes();
+      }
+      S().$('#dzBatchBtn').onclick = function () {
+        const b = S().$('#dzBatch').value;
+        if (!b) { S().toast('Choose a batch.', 'error'); return; }
+        run({ mode: 'batch', batch: b, erase_logs: false }, 'Delete every pass in batch "' + b + '"? Their QR codes stop working.');
+      };
+      S().$('#dzAllBtn').onclick = function () {
+        run({ mode: 'all', erase_logs: S().$('#dzLogs').checked }, 'Delete ALL ' + c.passes + ' passes' + (S().$('#dzLogs').checked ? ' and ALL ' + c.scan_logs + ' scan log rows' : '') + '? This cannot be undone.');
+      };
+    }
+    S().$('#dz').addEventListener('toggle', function (ev) { if (ev.target.open) dzFill(); });
     S().$('#bCreate').onclick = function () { openCreateDialog(load); };
     S().$('#bPrintAll').onclick = function () { openPrintDialog({}); };
     load();

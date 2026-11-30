@@ -124,3 +124,7 @@ textarea { width: 100%; padding: 9px 10px; border: 1px solid #CDBFA8; border-rad
 .el label { font-size: 12px; margin: 8px 0 2px; }
 .el.sel { border-color: var(--gold); box-shadow: 0 0 0 2px #D7B56D66; }
 @media (max-width: 900px) { .designer { grid-template-columns: 1fr; } .designer .stage { position: static; order: -1; } .grid2 { grid-template-columns: 1fr; } }
+
+.danger-zone { border-color: #E9B5B5; }
+.danger-zone > summary { cursor: pointer; font-weight: 650; color: var(--danger); }
+.danger-zone > div { margin-top: 10px; }
