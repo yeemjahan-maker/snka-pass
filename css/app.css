@@ -100,3 +100,27 @@ dialog::backdrop { background: #21191B99; }
   .side.open { transform: none; }
   .main { padding: 16px; }
 }
+
+/* phase 3 */
+textarea { width: 100%; padding: 9px 10px; border: 1px solid #CDBFA8; border-radius: 6px; font: inherit; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 10px; }
+.tabs { display: flex; gap: 4px; margin: 10px 0 4px; border-bottom: 1px solid var(--line); }
+.tab { background: none; border: 0; padding: 8px 14px; border-bottom: 3px solid transparent; font-weight: 600; color: var(--muted); }
+.tab.on { color: var(--burgundy); border-bottom-color: var(--gold); }
+.pv { text-align: center; background: #EFE6D3; padding: 12px; border-radius: 6px; margin-top: 10px; }
+.pv canvas { max-width: 100%; max-height: 300px; box-shadow: 0 2px 10px #0003; background: #fff; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; }
+.filters input, .filters select { width: auto; flex: 1; min-width: 130px; }
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 13px; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+.designer { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 16px; align-items: start; }
+.designer .stage { position: sticky; top: 12px; text-align: center; background: #EFE6D3; padding: 14px; border-radius: var(--radius); border: 1px solid var(--line); }
+.designer canvas { max-width: 100%; max-height: 72vh; background: #fff; box-shadow: 0 2px 12px #0003; touch-action: none; cursor: grab; }
+.el { border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; background: #fff; }
+.el > summary { padding: 8px 10px; cursor: pointer; font-weight: 600; list-style: none; display: flex; gap: 8px; align-items: center; }
+.el > summary input { width: auto; }
+.el .eb { padding: 0 10px 10px; }
+.el label { font-size: 12px; margin: 8px 0 2px; }
+.el.sel { border-color: var(--gold); box-shadow: 0 0 0 2px #D7B56D66; }
+@media (max-width: 900px) { .designer { grid-template-columns: 1fr; } .designer .stage { position: static; order: -1; } .grid2 { grid-template-columns: 1fr; } }

@@ -21,8 +21,9 @@
     setTimeout(function () { t.remove(); }, kind === 'error' ? 6000 : 3500);
   }
 
-  function openDialog(title, bodyHtml, buttons) {
+  function openDialog(title, bodyHtml, buttons, opts) {
     const d = $('#dlg');
+    d.style.width = opts && opts.wide ? 'min(760px, calc(100vw - 24px))' : '';
     d.innerHTML = '<div class="dlg-head">' + esc(title) + '</div><form method="dialog" id="dlgForm"><div class="dlg-body">' + bodyHtml +
       '</div><div class="dlg-foot" id="dlgFoot"></div></form>';
     const foot = d.querySelector('#dlgFoot');
@@ -132,7 +133,7 @@
   $('#menuBtn').addEventListener('click', function () { $('#side').classList.toggle('open'); });
 
   // ---------- navigation ----------
-  const pages = {};
+  const pages = window.SNKA_PAGES = window.SNKA_PAGES || {};
 
   function go(name) {
     if (!pages[name]) name = 'overview';
@@ -163,7 +164,7 @@
 
   // ---------- OVERVIEW ----------
   pages.overview = async function () {
-    const res = await Promise.all([api('listUsers'), api('getDeviceList'), api('getCategories')]);
+    const res = await Promise.all([api('listUsers'), api('getDeviceList'), api('getCategories'), api('listPasses', { page_size: 1 })]);
     const main = $('#main');
     if (!res[0].success) { main.innerHTML = head('Overview') + failBox(res[0]); $('#retryBtn').onclick = pages.overview; return; }
     const users = res[0].data.users;
@@ -172,13 +173,14 @@
     const pending = devices.filter(function (d) { return d.device_status === 'PENDING'; });
     main.innerHTML = head('Overview') +
       '<div class="cards">' +
+      card('Total passes', res[3].success ? res[3].data.all_total : '-') +
       card('Active accounts', users.filter(function (u) { return u.account_status === 'ACTIVE'; }).length) +
       card('Devices active', devices.filter(function (d) { return d.device_status === 'ACTIVE'; }).length) +
       card('Devices waiting approval', pending.length) +
       card('Active categories', cats.filter(function (c) { return c.status === 'ACTIVE'; }).length) +
       '</div>' +
       (pending.length ? '<div class="panel"><b>' + pending.length + ' device(s) waiting for approval.</b> Go to <a href="#devices" style="color:#3B1725">Devices</a> to activate them.</div>' : '') +
-      '<div class="panel" style="color:#6F6469">Pass generation, scanning dashboard and reports are added in the next phases.</div>';
+      '<div class="panel" style="color:#6F6469">Live dashboard, scanner and reports are added in the next phases.</div>';
   };
   function card(k, v) { return '<div class="card"><div class="k">' + esc(k) + '</div><div class="v">' + esc(v) + '</div></div>'; }
 
@@ -338,6 +340,12 @@
       const r = await api('changePassword', { old_password: f.old_password.value, new_password: f.new_password.value });
       if (r.success) { toast('Password changed', 'ok'); f.reset(); } else $('#pwErr').textContent = r.message;
     });
+  };
+
+  window.SNKA = {
+    $: $, esc: esc, toast: toast, api: api, openDialog: openDialog, confirmBox: confirmBox, formDialog: formDialog,
+    secretBox: secretBox, head: head, failBox: failBox, statusBadge: statusBadge, state: state, go: go,
+    cache: { settings: null, config: null, categories: null }
   };
 
   // ---------- boot: restore session for this tab ----------
