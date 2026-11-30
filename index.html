@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNKA Admin</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginView" class="login-wrap">
+  <form id="loginForm" class="login-card" autocomplete="on">
+    <h1>SNKA Reunion &amp; Silver Jubilee</h1>
+    <div class="sub">Admin Panel</div>
+    <label for="lu">Username</label>
+    <input id="lu" name="username" autocomplete="username" autocapitalize="none" required>
+    <label for="lp">Password</label>
+    <input id="lp" name="password" type="password" autocomplete="current-password" required>
+    <div id="loginErr" class="err" role="alert"></div>
+    <button class="btn block" id="loginBtn" type="submit">Log in</button>
+  </form>
+</div>
+
+<!-- APP -->
+<div id="appView" class="hidden">
+  <div class="topbar"><span>SNKA Admin</span><button id="menuBtn" type="button">Menu</button></div>
+  <div class="shell">
+    <aside class="side" id="side">
+      <div class="brand"><b>SNKA Admin</b><span>Reunion &amp; Silver Jubilee</span></div>
+      <nav class="nav" id="nav">
+        <a data-page="overview">Overview</a>
+        <a data-page="users">Security &amp; Users</a>
+        <a data-page="devices">Devices</a>
+        <a data-page="categories">Categories</a>
+        <a data-page="account">My Account</a>
+      </nav>
+      <div class="who">
+        <div id="whoName"></div>
+        <button class="btn ghost small" id="logoutBtn" type="button" style="color:#FFF9EF;border-color:#D7B56D">Log out</button>
+      </div>
+    </aside>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+
+<dialog id="dlg"></dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
