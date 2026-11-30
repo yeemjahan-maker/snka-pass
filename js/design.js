@@ -21,14 +21,15 @@
     const SH = window.SnkaShared.data;
     const cfg = clone(SH.config);
     let key = 'a6', sel = null, dirty = false, imgs = {}, boxes = [], drag = null;
+    const st = SH.settings, st0 = SH.settings;
     const cats = SH.categories.filter(function (c) { return c.status === 'ACTIVE'; });
-    const sample = { pass_id: 'SNKA-000123', guest_name: 'Abdul Karim Chowdhury', category: cats.length ? cats[0].category_name : 'VIP', batch: '1999', token: 'AbCdEfGhIjKlMnOpQrStUv' };
-    const st = SH.settings;
+    const sample = { pass_id: (st0.pass_prefix || 'SNKA27') + '-0123', guest_name: 'Abdul Karim Chowdhury', category: cats.length ? cats[0].category_name : 'VIP', batch: '1999', token: 'AbCdEfGhIjKlMnOpQrStUv' };
 
     main.innerHTML = S().head('Pass Design', '<span id="dirty" class="hint" style="margin-right:10px"></span><button class="btn" id="saveDesign">Save design</button>') +
       '<div class="panel"><b>Event details</b> <span class="hint">(printed on passes)</span><div class="grid2">' +
       '<div><label>Event title</label><input id="evName" value="' + esc(st.event_name) + '"></div><div><label>Institution</label><input id="evInst" value="' + esc(st.institution_name) + '"></div>' +
-      '<div><label>Date text</label><input id="evDate" value="' + esc(st.event_date) + '" placeholder="e.g. 25 December 2026"></div><div><label>Venue</label><input id="evVenue" value="' + esc(st.event_venue) + '"></div></div>' +
+      '<div><label>Date text</label><input id="evDate" value="' + esc(st.event_date) + '" placeholder="e.g. 25 December 2026"></div><div><label>Venue</label><input id="evVenue" value="' + esc(st.event_venue) + '"></div>' +
+      '<div><label>Pass ID prefix</label><input id="evPrefix" value="' + esc(st.pass_prefix || 'SNKA27') + '" maxlength="12" style="text-transform:uppercase"><div class="hint">New passes become <b id="pfxEx"></b>. Existing passes keep their ID.</div></div></div>' +
       '<div style="margin-top:10px"><button class="btn ghost small" id="saveEvent">Save event details</button></div></div>' +
       '<div class="tabs" id="tplTabs"></div><div class="designer"><div id="controls"></div><div class="stage"><canvas id="cv"></canvas>' +
       '<div class="hint" id="cvHint"></div><div class="hint" id="warn" style="color:#B7791F"></div>' +
@@ -184,7 +185,7 @@
     };
     S().$('#saveEvent').onclick = async function (ev) {
       const b = ev.target; b.disabled = true;
-      const s = { event_name: $('#evName').value, institution_name: $('#evInst').value, event_date: $('#evDate').value, event_venue: $('#evVenue').value };
+      const s = { event_name: $('#evName').value, institution_name: $('#evInst').value, event_date: $('#evDate').value, event_venue: $('#evVenue').value, pass_prefix: $('#evPrefix').value.trim().toUpperCase() };
       const r = await S().api('saveSettings', { settings: s });
       b.disabled = false;
       S().toast(r.success ? 'Event details saved' : r.message, r.success ? 'ok' : 'error');
@@ -196,6 +197,8 @@
       PassRender.saveBlob(await PassRender.toBlob(PassRender.render(sample, tpl(), d, imgs[key], 300).canvas, 'image/png'), 'design-test-' + key + '.png');
     };
 
+    function pfxHint() { S().$('#pfxEx').textContent = ($('#evPrefix').value.trim().toUpperCase() || 'SNKA27') + '-0001'; }
+    S().$('#evPrefix').oninput = pfxHint; pfxHint();
     buildControls();
     await redraw();
   };
