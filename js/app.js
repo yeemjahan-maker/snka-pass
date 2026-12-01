@@ -352,12 +352,15 @@
   window.addEventListener('hashchange', function () {
     if (state.user) { const n = location.hash.replace('#', ''); if (n && n !== state.page) go(n); }
   });
-  try {
-    const saved = JSON.parse(sessionStorage.getItem('snka_admin') || 'null');
-    if (saved && saved.token && saved.user) {
-      Api.token = saved.token;
-      state.user = saved.user;
-      showApp();
-    }
-  } catch (e) { /* ignore */ }
+  // run after all page scripts (dashboard.js etc.) have registered their pages
+  setTimeout(function () {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('snka_admin') || 'null');
+      if (saved && saved.token && saved.user) {
+        Api.token = saved.token;
+        state.user = saved.user;
+        showApp();
+      }
+    } catch (e) { /* ignore */ }
+  }, 0);
 })();
